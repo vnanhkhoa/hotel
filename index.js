@@ -41,10 +41,7 @@ http.listen(port, () => console.log(`App listening at http://localhost:${port}`)
 
 
 
-mongoose.connect(process.env.DB_URL, {
-		useNewUrlParser: true,
-		useUnifiedTopology: true
-	})
+mongoose.connect(process.env.DB_URL)
 	.then(() => console.log("Connect DB Success"))
 	.catch((err) => console.error(err));
 
