@@ -10,13 +10,8 @@ module.exports = {
         User.findOne({
             username: username,
             password: password
-        }, (err, user) => {
-            if (err) {
-                res.send({
-                    error: err
-                });
-                return
-            } else {
+        })
+            .then((user) => {
                 if (user == null) {
                     res.send({
                         error: "Account Don't Exit"
@@ -24,21 +19,24 @@ module.exports = {
                 } else {
                     res.json(user)
                 }
-            }
-        });
-    },
-
-    room: (req, res) => {
-        Category.find({}, (err, category) => {
-            if (err) {
+            })
+            .catch((err) => {
                 res.send({
                     error: err
                 });
-                return
-            } else {
+            });
+    },
+
+    room: (req, res) => {
+        Category.find({})
+            .then((category) => {
                 res.json(category)
-            }
-        });
+            })
+            .catch((err) => {
+                res.send({
+                    error: err
+                });
+            });
     },
 
     creatUser: async(req, res) => {

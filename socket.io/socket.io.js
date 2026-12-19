@@ -10,43 +10,39 @@ module.exports = (http) => {
 			var iddm = data.iddm;
 			console.log(data);
 			console.log(new Date(datein));
-			Booking.find({
-				id_category: iddm,
-				$nor: [{
-					datein: {
-						$gt: new Date(dateout)
-					}
+			try {
+				var room = await Booking.find({
+					id_category: iddm,
+					$nor: [{
+						datein: {
+							$gt: new Date(dateout)
+						}
+					}, {
+						dateout: {
+							$lt: new Date(datein),
+						}
+					}]
 				}, {
-					dateout: {
-						$lt: new Date(datein),
-					}
-				}]
-			}, {
-				room: 1,
-				_id: 0
-			}, (err, room) => {
+					room: 1,
+					_id: 0
+				});
 				console.log(room);
 				var phong = [];
 				for (var i = 0; i < room.length; i++) {
 					phong.push(room[i].room)
 				};
-				console.log(room);
-				Category.findOne({
+				var rom = await Category.findOne({
 					_id: iddm
 				}, {
 					_id: 0,
 					room: 1
-				}, (err, rom) => {
-					if (err) {
-						console.log(err);
-						return;
-					};
-					x = rom.room.filter(val => !phong.includes(val));
-					console.log(x);
-					socket.emit("send-room", x);
-				})
-
-			});
+				});
+				var x = rom.room.filter(val => !phong.includes(val));
+				console.log(x);
+				socket.emit("send-room", x);
+			} catch (err) {
+				console.log(err);
+			}
 		})
 		socket.on('send-id-room', (data) => {
 			const room = Object.keys(io.sockets.adapter.rooms);
